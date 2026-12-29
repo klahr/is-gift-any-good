@@ -29,6 +29,11 @@
   box-sizing: border-box;
 }
 
+/* Also for elements that set their own display. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   max-width: var(--page-width);
   margin: 0 auto;
@@ -40,20 +45,41 @@ body {
 }
 
 header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-m);
   margin-bottom: var(--space-l);
 }
 
 h1 {
-  margin: 0 0 var(--space-s);
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.375em;
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2.5rem);
   line-height: 1.2;
 }
 
-header p {
-  max-width: 40rem;
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 1.125rem;
+header .field {
+  grid-column: 1 / -1;
+}
+
+.icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h1 .icon {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--color-accent);
 }
 
 main {
@@ -70,7 +96,6 @@ main {
 fieldset,
 details,
 .gift,
-.share,
 .cube {
   min-width: 0;
   margin: 0;
@@ -80,20 +105,9 @@ details,
   background: var(--color-surface);
 }
 
-/* Floated so the legend sits inside the card instead of on its border. */
-legend {
-  float: left;
-  width: 100%;
-  margin-bottom: var(--space-s);
-  padding: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
 .fields {
-  clear: both;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: var(--space-m);
 }
 
@@ -101,17 +115,30 @@ legend {
   min-width: 0;
 }
 
-/* The chosen level in full, since a narrow dropdown cuts it off. */
-.example {
-  margin: 0.25rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-
 label {
   display: block;
   margin-bottom: 0.25rem;
+}
+
+/* An icon with a word below it, beside the control. */
+.icon-field {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-s);
+}
+
+fieldset .icon-field {
+  grid-template-columns: 4.5rem minmax(0, 1fr); /* Room for "Relationship". */
+}
+
+.icon-field label {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
 
 select,
@@ -145,6 +172,13 @@ button {
   cursor: pointer;
 }
 
+.icon-button {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  padding: var(--space-s);
+}
+
 button:disabled {
   border-color: var(--color-line);
   color: var(--color-muted);
@@ -161,8 +195,29 @@ input[aria-invalid="true"] {
 }
 
 summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
   cursor: pointer;
   font-weight: 600;
+}
+
+/* A flex summary loses the browser's own marker. */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--color-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+details[open] summary::after {
+  transform: translateY(-25%) rotate(45deg);
 }
 
 details .field {
@@ -229,10 +284,6 @@ details .field {
 .gifts-top h2 {
   margin: 0;
   font-size: 1.25rem;
-}
-
-.gifts-top .help {
-  grid-column: 1 / -1;
 }
 
 .gift-list {
@@ -310,18 +361,21 @@ details .field {
   flex: none;
   margin-right: calc(-1 * var(--space-s));
   margin-left: auto;
-  padding: var(--space-s);
   border-color: transparent;
   background: none;
   color: var(--color-muted);
-  text-decoration: underline;
 }
 
-.score,
-.raw,
-.best {
-  margin: 0;
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
   font-variant-numeric: tabular-nums;
+}
+
+.score p {
+  margin: 0;
 }
 
 .score strong {
@@ -329,23 +383,34 @@ details .field {
   line-height: 1.1;
 }
 
-.raw {
-  margin-bottom: var(--space-s);
+.face {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: none;
+  stroke: var(--gift);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.score .best {
+  color: var(--gift);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.score .raw {
+  margin-left: auto;
   color: var(--color-muted);
+  white-space: nowrap;
 }
 
-.best {
-  min-height: 1.5em;
-  font-weight: 600;
+.gift-details {
+  margin-top: var(--space-m);
 }
 
-.gift:only-child .best {
-  display: none; /* Nothing to compare with. */
-}
-
-/* Two gifts per row, and all in one row when there is room. The examples get
-   two lines each, so the cards line up and stay put when a value changes. */
-@container (min-width: 27rem) {
+/* Two gifts per row, once their dropdowns have room for the examples. */
+@container (min-width: 43rem) {
   .gift-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -353,39 +418,32 @@ details .field {
   .gift:only-child {
     grid-column: 1 / -1;
   }
-
-  .gift:not(:only-child) .example {
-    min-height: 2.8em;
-  }
 }
 
-@container (min-width: 50rem) {
-  .gift-list {
-    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-  }
+.share {
+  position: relative;
 }
 
-.share h2,
-.cube h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.share-copy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-s) var(--space-m);
-  margin-top: var(--space-m);
-}
-
+/* Out of the flow, so the heading doesn't move when it appears. */
 .copy-status {
+  position: absolute;
+  top: 100%;
+  right: 0;
   margin: 0;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.share .field {
-  margin-top: var(--space-m);
+.cube {
+  position: relative;
+}
+
+.cube-hint {
+  position: absolute;
+  top: var(--space-m);
+  right: var(--space-m);
+  margin: 0;
+  color: var(--color-muted);
 }
 
 #cube {
@@ -490,8 +548,9 @@ details .field {
 }
 
 .cube-legend {
-  display: grid;
-  gap: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-m);
   margin: 0;
   padding: 0;
   list-style: none;

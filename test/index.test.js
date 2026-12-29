@@ -21,3 +21,10 @@ test("local files in index.html exist and have relative paths", () => {
     assert.ok(existsSync(new URL(path, indexUrl)), `${path} must exist`);
   }
 });
+
+test("every icon that is used exists", () => {
+  const app = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+  const used = [...(html + app).matchAll(/"#(icon-[a-z]+)"/g)].map((match) => match[1]);
+  assert.ok(used.length > 0);
+  for (const id of used) assert.ok(html.includes(`<symbol id="${id}"`), `${id} must exist`);
+});

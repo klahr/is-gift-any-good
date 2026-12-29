@@ -7,6 +7,7 @@ Vem som helst som vill betygsätta en gåva och jämföra några alternativ för
 ## Core features
 - Interaktiv kalkylator där indata väljs i dropdowns (heltal 0–10)
 - Dropdown-valen har konkreta exempel så att skalan blir lätt att förstå, t.ex. r: 1 = ny kollega, 10 = livspartner eller bästa vän; o: 2 = vardagsmiddag, 10 = bröllop. Liknande exempel skrivs för t, c, u och mellanliggande nivåer
+- Gränssnittet är sparsamt med text: ikoner med ett kort ord till fälten, ikonknappar (med namn för skärmläsare) och ett ansikte som ler mer ju högre betyget är
 - 3D-kub som visar gåvan som en vektor
 - Betyget visas normaliserat till 0–10 (G/√3), med råvärdet G bredvid
 - Jämförelse av upp till 4 gåvor sida vid sida för samma tillfälle och relation

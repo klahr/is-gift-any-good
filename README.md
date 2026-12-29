@@ -16,7 +16,7 @@ Then open http://localhost:8000. Opening `index.html` directly from disk doesn't
 
 ## The link
 
-The address bar follows every change you make, and **Copy link** copies the full address:
+The address bar follows every change you make, and the link button at the top copies the full address:
 
 ```
 ?o=5&r=5&k=4&g=5-5-5&g=3-8-6-Book

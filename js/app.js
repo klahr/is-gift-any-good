@@ -27,8 +27,8 @@ const giftList = document.getElementById("gift-list");
 const giftTemplate = document.getElementById("gift-template");
 const cubeGifts = document.getElementById("cube-gifts");
 const scoreBar = document.getElementById("score-bar");
-const share = document.getElementById("share");
 const copyButton = document.getElementById("copy-link");
+const copyIcon = copyButton.querySelector("use");
 const copyStatus = document.getElementById("copy-status");
 const linkField = document.getElementById("link-field");
 const linkInput = document.getElementById("link");
@@ -37,18 +37,12 @@ const showInCube = createCube(document.getElementById("cube"));
 
 const giftColor = (index) => `var(--gift-${index + 1})`;
 
-// Fills a dropdown and keeps target[field] and the example below it up to date.
+// Fills a dropdown and keeps target[field] up to date.
 function setUpSelect(select, field, target, onChange) {
-  const example = select.parentElement.querySelector(".example");
-  const showExample = () => {
-    example.textContent = SCALES[field][target[field]];
-  };
   select.append(...SCALES[field].map((text, level) => new Option(`${level} – ${text}`, level)));
   select.value = target[field];
-  showExample();
   select.addEventListener("change", () => {
     target[field] = Number(select.value);
-    showExample();
     onChange();
   });
 }
@@ -62,12 +56,20 @@ function onKInput() {
   announceScores(update());
 }
 
+// The mouth of a face: a frown at 0, straight at 5 and a smile at 10.
+function mouthPath(score) {
+  const bend = (score - 5) * 0.9;
+  return `M7.5 ${15.5 - bend / 3}Q12 ${15.5 + bend} 16.5 ${15.5 - bend / 3}`;
+}
+
 // Lets the card's heading show and hide everything but the score.
 function setUpToggle(card, gift, number) {
   const toggle = card.querySelector(".toggle");
   const details = card.querySelector(".gift-details");
+  const raw = card.querySelector(".raw");
   const show = () => {
     details.hidden = collapsed.has(gift);
+    raw.hidden = details.hidden;
     toggle.setAttribute("aria-expanded", String(!details.hidden));
   };
   details.id = `gift-${number}-details`;
@@ -152,8 +154,9 @@ function renderResults() {
       parent.querySelector(".gift-name").textContent = gifts[index].name || "Gift";
     }
     card.querySelector(".score strong").textContent = normalised.toFixed(1);
-    card.querySelector(".raw span").textContent = G.toFixed(2);
-    card.querySelector(".best").textContent = best.includes(index) ? "★ Highest score" : "";
+    card.querySelector(".raw-value").textContent = G.toFixed(2);
+    card.querySelector(".best").hidden = !best.includes(index);
+    card.querySelector(".mouth").setAttribute("d", mouthPath(normalised));
   });
   scoreBar.replaceChildren(
     ...results.map(({ normalised }, index) => {
@@ -199,6 +202,7 @@ function updateAddressBar() {
 
 function hideCopyResult() {
   copyStatus.textContent = "";
+  copyIcon.setAttribute("href", "#icon-link");
   linkField.hidden = true;
 }
 
@@ -207,7 +211,8 @@ async function onCopy() {
   hideCopyResult();
   try {
     await navigator.clipboard.writeText(link); // No clipboard throws here too.
-    copyStatus.textContent = "Link copied";
+    copyStatus.textContent = "Copied";
+    copyIcon.setAttribute("href", "#icon-check");
     announceAgain("Link copied");
   } catch {
     linkInput.value = link;
@@ -215,8 +220,6 @@ async function onCopy() {
     linkInput.focus();
     linkInput.select();
   }
-  // Clear of the sticky scores, thanks to the page's scroll padding.
-  share.scrollIntoView({ block: "nearest" });
 }
 
 let announcementTimer;
