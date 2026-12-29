@@ -1,13 +1,17 @@
 // Turns the page state into a query string and back. No DOM access.
-// Format: ?o=5&r=5&k=4&g=5-5-5&g=3-8-6, with one g (t-c-u) per gift.
-import { DEFAULTS, MAX_GIFTS, createState, parseK } from "./state.js";
+// Format: ?o=5&r=5&k=4&g=5-5-5&g=3-8-6-Book, with one g per gift: t-c-u, and
+// then its name if it has one.
+import { DEFAULTS, MAX_GIFTS, createState, parseK, parseName } from "./state.js";
 
 // Three values, where a minus sign belongs to its own value (-1-5-5).
-const GIFT_PATTERN = /^(-?[^-]*)-(-?[^-]*)-(-?[^-]*)$/;
+// The rest is the name, which can contain anything.
+const GIFT_PATTERN = /^(-?[^-]*)-(-?[^-]*)-(-?[^-]*)(?:-(.*))?$/s;
 
 export function toQuery({ o, r, k, gifts }) {
   const params = new URLSearchParams({ o, r, k });
-  for (const { t, c, u } of gifts) params.append("g", `${t}-${c}-${u}`);
+  for (const { name, t, c, u } of gifts) {
+    params.append("g", `${t}-${c}-${u}${name && `-${name}`}`);
+  }
   return `?${params}`;
 }
 
@@ -24,8 +28,9 @@ export function fromQuery(query) {
 }
 
 function parseGift(text) {
-  const [t, c, u] = text.match(GIFT_PATTERN)?.slice(1) ?? text.split("-");
+  const [t, c, u, name = ""] = text.match(GIFT_PATTERN)?.slice(1) ?? text.split("-");
   return {
+    name: parseName(name),
     t: parseLevel(t, DEFAULTS.t),
     c: parseLevel(c, DEFAULTS.c),
     u: parseLevel(u, DEFAULTS.u),

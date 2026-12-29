@@ -2,12 +2,23 @@
 import { createCube } from "./cube.js";
 import { scoreGift } from "./model.js";
 import { SCALES } from "./scales.js";
-import { MAX_GIFTS, addGift, findBest, parseK, removeGift } from "./state.js";
+import {
+  MAX_GIFTS,
+  MAX_NAME_LENGTH,
+  addGift,
+  findBest,
+  giftName,
+  parseK,
+  parseName,
+  removeGift,
+} from "./state.js";
 import { fromQuery, toQuery } from "./url.js";
 
 const CONTEXT_FIELDS = ["o", "r"];
 
 const state = fromQuery(location.search);
+// The gifts whose cards are collapsed. Only a matter of view, so not in the link.
+const collapsed = new WeakSet();
 
 const kInput = document.getElementById("k");
 const kError = document.getElementById("k-error");
@@ -51,6 +62,23 @@ function onKInput() {
   announceScores(update());
 }
 
+// Lets the card's heading show and hide everything but the score.
+function setUpToggle(card, gift, number) {
+  const toggle = card.querySelector(".toggle");
+  const details = card.querySelector(".gift-details");
+  const show = () => {
+    details.hidden = collapsed.has(gift);
+    toggle.setAttribute("aria-expanded", String(!details.hidden));
+  };
+  details.id = `gift-${number}-details`;
+  toggle.setAttribute("aria-controls", details.id);
+  toggle.addEventListener("click", () => {
+    if (!collapsed.delete(gift)) collapsed.add(gift);
+    show();
+  });
+  show();
+}
+
 function createGiftCard(gift, index) {
   const number = index + 1;
   const card = giftTemplate.content.cloneNode(true).firstElementChild;
@@ -64,6 +92,18 @@ function createGiftCard(gift, index) {
   const removeButton = card.querySelector(".remove");
   removeButton.hidden = state.gifts.length === 1;
   removeButton.addEventListener("click", () => onRemove(index));
+
+  setUpToggle(card, gift, number);
+
+  const nameInput = card.querySelector("input");
+  nameInput.id = `gift-${number}-name`;
+  nameInput.parentElement.querySelector("label").htmlFor = nameInput.id;
+  nameInput.maxLength = MAX_NAME_LENGTH;
+  nameInput.value = gift.name;
+  nameInput.addEventListener("input", () => {
+    gift.name = parseName(nameInput.value);
+    update();
+  });
 
   for (const select of card.querySelectorAll("select")) {
     const { field } = select.dataset;
@@ -90,13 +130,16 @@ function renderGifts() {
   cubeGifts.replaceChildren(
     ...state.gifts.map((_, index) => {
       const item = document.createElement("li");
-      item.append("Gift ", createBadge(index));
+      const name = document.createElement("span");
+      name.className = "gift-name";
+      item.append(name, " ", createBadge(index));
       return item;
     }),
   );
 }
 
-// Shows the scores and returns them, with the indexes of the best gifts.
+// Shows the names and scores. Returns the scores, with the indexes of the best
+// gifts.
 function renderResults() {
   const { o, r, k, gifts } = state;
   const results = gifts.map((gift) => scoreGift({ o, r, k, ...gift }));
@@ -104,6 +147,10 @@ function renderResults() {
 
   results.forEach(({ G, normalised }, index) => {
     const card = giftList.children[index];
+    for (const parent of [card, cubeGifts.children[index]]) {
+      // The badge after it shows the number.
+      parent.querySelector(".gift-name").textContent = gifts[index].name || "Gift";
+    }
     card.querySelector(".score strong").textContent = normalised.toFixed(1);
     card.querySelector(".raw span").textContent = G.toFixed(2);
     card.querySelector(".best").textContent = best.includes(index) ? "★ Highest score" : "";
@@ -120,7 +167,7 @@ function renderResults() {
   showInCube(
     results.map(({ T, C, U }, index) => ({
       number: index + 1,
-      name: `Gift ${index + 1}`,
+      name: giftName(gifts[index], index),
       color: giftColor(index),
       weighted: { t: T, c: C, u: U },
       input: gifts[index],
@@ -189,9 +236,10 @@ function announceAgain(text) {
 
 // Tells screen readers the scores of the gifts that changed, not of the others.
 function announceScores({ scores, best }, changed = [...scores.keys()]) {
-  const texts = changed.map((index) => `Gift ${index + 1}: ${scores[index].toFixed(1)} out of 10.`);
+  const nameAt = (index) => giftName(state.gifts[index], index);
+  const texts = changed.map((index) => `${nameAt(index)}: ${scores[index].toFixed(1)} out of 10.`);
   if (best.length) {
-    texts.push(`Highest: ${best.map((index) => `gift ${index + 1}`).join(" and ")}.`);
+    texts.push(`Highest: ${best.map(nameAt).join(" and ")}.`);
   }
   announce(texts.join(" "));
 }
@@ -200,14 +248,15 @@ function onAdd() {
   state.gifts = addGift(state.gifts);
   renderGifts();
   announceScores(update(), [state.gifts.length - 1]);
-  giftList.lastElementChild.querySelector("select").focus();
+  giftList.lastElementChild.querySelector("input").focus();
 }
 
 function onRemove(index) {
+  const name = giftName(state.gifts[index], index);
   state.gifts = removeGift(state.gifts, index);
   renderGifts();
   update();
-  announce(`Gift ${index + 1} removed. Gifts left: ${state.gifts.length}.`);
+  announce(`${name} removed. Gifts left: ${state.gifts.length}.`);
   // The gift that took its place, or the last one. The heading rather than the
   // button, so that a second key press doesn't remove that gift too.
   const next = giftList.children[Math.min(index, state.gifts.length - 1)];

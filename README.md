@@ -19,10 +19,10 @@ Then open http://localhost:8000. Opening `index.html` directly from disk doesn't
 The address bar follows every change you make, and **Copy link** copies the full address:
 
 ```
-?o=5&r=5&k=4&g=5-5-5&g=3-8-6
+?o=5&r=5&k=4&g=5-5-5&g=3-8-6-Book
 ```
 
-`o` is the occasion, `r` the relationship and `k` the tolerance. There is one `g` per gift, up to 4, with its time, cost and thought in that order. `k` is any number above 0 and the others are whole numbers from 0 to 10; a missing or invalid value is replaced by its default. Nothing is stored in the browser or on a server.
+`o` is the occasion, `r` the relationship and `k` the tolerance. There is one `g` per gift, up to 4, with its time, cost and thought in that order, followed by its name if you gave it one (up to 40 characters). `k` is any number above 0 and the other values are whole numbers from 0 to 10; a missing or invalid value is replaced by its default. Nothing is stored in the browser or on a server. Which gifts you have collapsed isn't part of the link.
 
 ## Test
 

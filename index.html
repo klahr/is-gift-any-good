@@ -86,27 +86,38 @@
   <template id="gift-template">
     <section class="gift">
       <div class="gift-top">
-        <h3 tabindex="-1">Gift <span class="badge" data-number></span></h3>
+        <h3 tabindex="-1">
+          <button type="button" class="toggle" aria-expanded="true">
+            <span class="gift-name"></span>
+            <span class="badge" data-number></span>
+          </button>
+        </h3>
         <button type="button" class="remove">Remove<span class="visually-hidden"> gift <span data-number></span></span></button>
       </div>
       <p class="score"><strong></strong> out of 10</p>
-      <p class="raw">Raw score (G): <span></span></p>
       <p class="best"></p>
-      <div class="fields">
-        <div class="field">
-          <label><span class="visually-hidden">Gift <span data-number></span>: </span>Time you put in</label>
-          <select data-field="t" autocomplete="off"></select>
-          <p class="example" aria-hidden="true"></p>
-        </div>
-        <div class="field">
-          <label><span class="visually-hidden">Gift <span data-number></span>: </span>Cost, relative to your means</label>
-          <select data-field="c" autocomplete="off"></select>
-          <p class="example" aria-hidden="true"></p>
-        </div>
-        <div class="field">
-          <label><span class="visually-hidden">Gift <span data-number></span>: </span>Thought behind it</label>
-          <select data-field="u" autocomplete="off"></select>
-          <p class="example" aria-hidden="true"></p>
+      <div class="gift-details">
+        <p class="raw">Raw score (G): <span></span></p>
+        <div class="fields">
+          <div class="field">
+            <label><span class="visually-hidden">Gift <span data-number></span>: </span>Name (optional)</label>
+            <input type="text" data-field="name" autocomplete="off">
+          </div>
+          <div class="field">
+            <label><span class="visually-hidden">Gift <span data-number></span>: </span>Time you put in</label>
+            <select data-field="t" autocomplete="off"></select>
+            <p class="example" aria-hidden="true"></p>
+          </div>
+          <div class="field">
+            <label><span class="visually-hidden">Gift <span data-number></span>: </span>Cost, relative to your means</label>
+            <select data-field="c" autocomplete="off"></select>
+            <p class="example" aria-hidden="true"></p>
+          </div>
+          <div class="field">
+            <label><span class="visually-hidden">Gift <span data-number></span>: </span>Thought behind it</label>
+            <select data-field="u" autocomplete="off"></select>
+            <p class="example" aria-hidden="true"></p>
+          </div>
         </div>
       </div>
     </section>

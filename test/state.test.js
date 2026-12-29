@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_GIFTS, addGift, createState, findBest, parseK, removeGift } from "../js/state.js";
+import { MAX_GIFTS, addGift, createState, findBest, giftName, parseK, parseName, removeGift } from "../js/state.js";
 
-test("the default state has one gift and only numbers", () => {
-  assert.deepEqual(createState(), { o: 5, r: 5, k: 4, gifts: [{ t: 5, c: 5, u: 5 }] });
+test("the default state has one unnamed gift", () => {
+  assert.deepEqual(createState(), { o: 5, r: 5, k: 4, gifts: [{ name: "", t: 5, c: 5, u: 5 }] });
 });
 
 test("parseK returns a valid k as a number", () => {
@@ -17,11 +17,22 @@ test("parseK rejects empty, non-numeric and non-positive text", () => {
   }
 });
 
+test("parseName keeps a name on one line, within the maximum length", () => {
+  assert.equal(parseName("  A  good\n book "), "A good book");
+  assert.equal(parseName(" "), "");
+  assert.equal(parseName("🎁".repeat(41)), "🎁".repeat(40));
+});
+
+test("giftName falls back to the gift's number", () => {
+  assert.equal(giftName({ name: "Book" }, 1), "Book");
+  assert.equal(giftName({ name: "" }, 1), "Gift 2");
+});
+
 const gift = (t) => ({ t, c: 5, u: 5 });
 
 test("addGift adds a default gift last, without changing the list it got", () => {
   const gifts = [gift(1)];
-  assert.deepEqual(addGift(gifts), [gift(1), { t: 5, c: 5, u: 5 }]);
+  assert.deepEqual(addGift(gifts), [gift(1), { name: "", t: 5, c: 5, u: 5 }]);
   assert.deepEqual(gifts, [gift(1)]);
 });
 

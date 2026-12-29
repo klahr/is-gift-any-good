@@ -10,6 +10,7 @@ Vem som helst som vill betygsätta en gåva och jämföra några alternativ för
 - 3D-kub som visar gåvan som en vektor
 - Betyget visas normaliserat till 0–10 (G/√3), med råvärdet G bredvid
 - Jämförelse av upp till 4 gåvor sida vid sida för samma tillfälle och relation
+- Varje gåva kan få ett eget namn (valfritt, högst 40 tecken) och fällas ihop så att bara namn och betyg syns
 - Toleranskonstanten k kan ändras under "Advanced", med 4 som standard (k måste vara större än 0)
 - Delbar länk med värdena i URL:en
 - Gränssnittet är på engelska, inklusive exempeltexterna
@@ -37,7 +38,7 @@ G = ((U + 1) / 11) * sqrt(T^2 + C^2 + U^2)
 G ligger mellan 0 och 10·√3 ≈ 17,32.
 
 ## Data & storage
-Ingen server eller databas. All beräkning sker i webbläsaren. Det enda sättet att spara eller dela är länken: o, r, k och varje gåvas t, c och u ligger i URL:en och läses in när sidan öppnas. Saknade eller ogiltiga värden ersätts med standardvärden.
+Ingen server eller databas. All beräkning sker i webbläsaren. Det enda sättet att spara eller dela är länken: o, r, k och varje gåvas t, c, u och eventuella namn ligger i URL:en och läses in när sidan öppnas. Saknade eller ogiltiga värden ersätts med standardvärden. Vilka gåvor som är ihopfällda sparas inte.
 
 ## Platform & stack
 Statisk webbsida i ren HTML, CSS och JavaScript utan byggsteg. Beräkningen ligger i en egen JavaScript-modul, skild från gränssnittet, så att den kan testas.
