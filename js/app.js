@@ -140,6 +140,37 @@ function renderGifts() {
   );
 }
 
+// One gift's result in the bar at the bottom. Takes the face from its card.
+function createBarScore(index, score, isBest) {
+  const item = document.createElement("div");
+  item.className = "bar-score";
+  item.classList.toggle("is-best", isBest);
+  item.style.setProperty("--gift", giftColor(index));
+  item.style.setProperty("--level", `${score * 10}%`);
+
+  const title = document.createElement("span");
+  title.className = "bar-title";
+  const name = document.createElement("span");
+  name.className = "gift-name";
+  name.textContent = state.gifts[index].name || "Gift";
+  title.append(name, createBadge(index), isBest ? "★" : "");
+
+  const result = document.createElement("span");
+  result.className = "bar-result";
+  const value = document.createElement("strong");
+  value.textContent = score.toFixed(1);
+  const outOf = document.createElement("span");
+  outOf.className = "bar-out-of";
+  outOf.textContent = "/10";
+  const face = giftList.children[index].querySelector(".face").cloneNode(true);
+  result.append(face, value, outOf);
+
+  const meter = document.createElement("span");
+  meter.className = "bar-meter";
+  item.append(title, result, meter);
+  return item;
+}
+
 // Shows the names and scores. Returns the scores, with the indexes of the best
 // gifts.
 function renderResults() {
@@ -159,13 +190,9 @@ function renderResults() {
     card.querySelector(".mouth").setAttribute("d", mouthPath(normalised));
   });
   scoreBar.replaceChildren(
-    ...results.map(({ normalised }, index) => {
-      const item = document.createElement("span");
-      const score = document.createElement("strong");
-      score.textContent = normalised.toFixed(1);
-      item.append(createBadge(index), score, best.includes(index) ? "★" : "");
-      return item;
-    }),
+    ...results.map(({ normalised }, index) =>
+      createBarScore(index, normalised, best.includes(index)),
+    ),
   );
   showInCube(
     results.map(({ T, C, U }, index) => ({
