@@ -1,4 +1,5 @@
 // UI entry point: fills the form in index.html, keeps the state and renders from it.
+import { createCube } from "./cube.js";
 import { scoreGift } from "./model.js";
 import { SCALES } from "./scales.js";
 import { createState, parseK } from "./state.js";
@@ -12,6 +13,7 @@ const kInput = document.getElementById("k");
 const kError = document.getElementById("k-error");
 const scoreOutput = document.getElementById("score");
 const rawOutput = document.getElementById("raw");
+const showInCube = createCube(document.getElementById("cube"));
 
 // The select for field "o" has id "o", and so on.
 function setUpSelect(field, target) {
@@ -40,9 +42,12 @@ function renderInputs() {
 
 function renderResult() {
   const { o, r, k, gifts } = state;
-  const { G, normalised } = scoreGift({ o, r, k, ...gifts[0] });
+  const { G, normalised, T, C, U } = scoreGift({ o, r, k, ...gifts[0] });
   scoreOutput.textContent = normalised.toFixed(1);
   rawOutput.textContent = G.toFixed(2);
+  showInCube([
+    { name: "Gift", color: "var(--color-accent)", weighted: { t: T, c: C, u: U }, input: gifts[0] },
+  ]);
 }
 
 for (const field of CONTEXT_FIELDS) setUpSelect(field, state);

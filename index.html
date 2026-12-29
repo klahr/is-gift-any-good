@@ -52,13 +52,30 @@
         </div>
       </details>
     </div>
-    <section class="result" aria-labelledby="result-heading">
-      <h2 id="result-heading">Score</h2>
-      <p class="scores" aria-live="polite" aria-atomic="true">
-        <span class="score"><strong id="score"></strong> out of 10</span>
-        <span class="raw">Raw score (G): <span id="raw"></span></span>
-      </p>
-    </section>
+    <div class="output">
+      <section class="cube" aria-labelledby="cube-heading">
+        <h2 id="cube-heading">The gift in 3D</h2>
+        <svg id="cube" role="img" tabindex="0" aria-describedby="cube-help"></svg>
+        <ul class="cube-legend">
+          <li>
+            <svg viewBox="0 0 32 12" aria-hidden="true"><path class="cube-arrow" d="M0 6H22"/><path class="cube-dot" d="M32 6 20 1v10z"/></svg>
+            <span>The gift after social context, which the score is built on</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 32 12" aria-hidden="true"><path class="cube-input" d="M0 6H32"/></svg>
+            <span>The time, cost and thought you chose. Hidden behind the arrow when the context changes nothing.</span>
+          </li>
+        </ul>
+        <p id="cube-help" class="help">Drag to rotate, or use the arrow keys when the cube has focus.</p>
+      </section>
+      <section class="result" aria-labelledby="result-heading">
+        <h2 id="result-heading">Score</h2>
+        <p class="scores" aria-live="polite" aria-atomic="true">
+          <span class="score"><strong id="score"></strong> out of 10</span>
+          <span class="raw">Raw score (G): <span id="raw"></span></span>
+        </p>
+      </section>
+    </div>
   </main>
 </body>
 </html>

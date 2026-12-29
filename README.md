@@ -1,6 +1,6 @@
 # Gåvomodellen
 
-An interactive web calculator that rates a gift. The rating comes from a mathematical model where the gift is a vector in a 3D cube (time, money, thought), weighed against the occasion and the relationship. So far it rates one gift at a time; [BRIEF.md](BRIEF.md) describes the model and the planned features.
+An interactive web calculator that rates a gift. The rating comes from a mathematical model where the gift is a vector in a 3D cube (time, money, thought), weighed against the occasion and the relationship. So far it rates one gift at a time and shows it in a cube you can rotate; [BRIEF.md](BRIEF.md) describes the model and the planned features.
 
 It is a static site in plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
