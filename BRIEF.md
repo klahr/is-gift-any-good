@@ -13,6 +13,7 @@ Vem som helst som vill betygsätta en gåva och jämföra några alternativ för
 - Betyget visas normaliserat till 0–10 (G/√3), med råvärdet G bredvid
 - Jämförelse av upp till 4 gåvor sida vid sida för samma tillfälle och relation
 - Varje gåva kan få ett eget namn (valfritt, högst 40 tecken) och fällas ihop så att bara namn och betyg syns
+- Varje gåva visar upp till två korta tips i den utfällda delen: vad som höjer betyget mest om det ökas ett steg (tid, kostnad eller tanke) och om kostnaden eller tiden är för stor för tillfället och relationen. Tipsen räknas fram med modellen nedan. Finns inget att förbättra står det "Nothing to improve"
 - Toleranskonstanten k kan ändras under "Advanced", med 4 som standard (k måste vara större än 0)
 - En utfällbar del, "How the score works", förklarar formeln och tanken bakom den steg för steg. Den är hopfälld från början och ska stämma med modellen nedan
 - Delbar länk med värdena i URL:en

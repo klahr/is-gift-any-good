@@ -471,6 +471,33 @@ details .field {
   margin-top: var(--space-m);
 }
 
+.hints {
+  display: grid;
+  gap: var(--space-s);
+  margin: var(--space-m) 0 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  list-style: none;
+}
+
+.hints li {
+  display: flex;
+  gap: var(--space-s);
+}
+
+.hints .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.075rem;
+  color: var(--gift);
+}
+
+.hint-scores {
+  position: relative; /* Keeps the hidden word inside the card. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* Two gifts per row, once their dropdowns have room for the examples. */
 @container (min-width: 43rem) {
   .gift-list {

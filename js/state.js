@@ -5,7 +5,7 @@ export const MAX_GIFTS = 4;
 export const MAX_NAME_LENGTH = 40;
 
 // Far below any difference that matters, far above floating-point noise.
-const SCORE_TOLERANCE = 1e-9;
+export const SCORE_TOLERANCE = 1e-9;
 
 export const DEFAULTS = { o: 5, r: 5, k: DEFAULT_K, t: 5, c: 5, u: 5 };
 

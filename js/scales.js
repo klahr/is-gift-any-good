@@ -75,6 +75,35 @@ export const SCALES = {
   ],
 };
 
+// The levels of o and r as they read after "this is a lot for". Keep them in
+// step with SCALES.
+export const OCCASION_PHRASES = [
+  "no special occasion",
+  "a coffee catch-up",
+  "an everyday dinner",
+  "a dinner party",
+  "a housewarming",
+  "a birthday",
+  "Christmas",
+  "a graduation",
+  "a 50th birthday",
+  "the birth of a child",
+  "a wedding",
+];
+export const RELATIONSHIP_PHRASES = [
+  "a stranger",
+  "a new colleague",
+  "a nice neighbour",
+  "a friend's friend",
+  "a close colleague",
+  "a gym buddy",
+  "a good friend",
+  "a childhood friend",
+  "a grandparent",
+  "a parent or child",
+  "a life partner or best friend",
+];
+
 // The text of a dropdown option, like "5 – e.g. birthday".
 export function optionText(field, level) {
   return `${level} – ${level === 0 ? "" : "e.g. "}${SCALES[field][level]}`;

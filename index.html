@@ -179,8 +179,12 @@
             <select data-field="u" autocomplete="off"></select>
           </div>
         </div>
+        <ul class="hints" role="list" aria-label="Hints"></ul>
       </div>
     </section>
   </template>
+  <!-- The parts of a hint. js/app.js fills in the icon and the scores. -->
+  <template id="hint-icon-template"><svg class="icon" aria-hidden="true"><use/></svg></template>
+  <template id="hint-scores-template"><span class="hint-scores"><span class="from"></span> <span aria-hidden="true">→</span><span class="visually-hidden">to</span> <span class="to"></span></span></template>
 </body>
 </html>

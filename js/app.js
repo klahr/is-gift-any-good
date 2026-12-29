@@ -1,5 +1,6 @@
 // UI entry point: fills the page in index.html, keeps the state and renders from it.
 import { createCube } from "./cube.js";
+import { describeHints } from "./hints.js";
 import { scoreGift } from "./model.js";
 import { SCALES, optionText } from "./scales.js";
 import {
@@ -15,6 +16,7 @@ import {
 import { fromQuery, toQuery } from "./url.js";
 
 const CONTEXT_FIELDS = ["o", "r"];
+const HINT_ICONS = { t: "#icon-time", c: "#icon-cost", u: "#icon-thought" };
 
 const state = fromQuery(location.search);
 // The gifts whose cards are collapsed. Only a matter of view, so not in the link.
@@ -25,6 +27,8 @@ const kError = document.getElementById("k-error");
 const addButton = document.getElementById("add-gift");
 const giftList = document.getElementById("gift-list");
 const giftTemplate = document.getElementById("gift-template");
+const hintIconTemplate = document.getElementById("hint-icon-template");
+const hintScoresTemplate = document.getElementById("hint-scores-template");
 const cubeGifts = document.getElementById("cube-gifts");
 const scoreBar = document.getElementById("score-bar");
 const copyButton = document.getElementById("copy-link");
@@ -171,7 +175,29 @@ function createBarScore(index, score, isBest) {
   return item;
 }
 
-// Shows the names and scores. Returns the scores, with the indexes of the best
+function createHint({ icon, text, from, to }) {
+  const item = document.createElement("li");
+  item.append(hintIconTemplate.content.cloneNode(true));
+  item.querySelector("use").setAttribute("href", icon);
+  const label = document.createElement("span");
+  label.textContent = text;
+  if (from) {
+    const scores = hintScoresTemplate.content.cloneNode(true);
+    scores.querySelector(".from").textContent = from;
+    scores.querySelector(".to").textContent = to;
+    label.append(": ", scores);
+  }
+  item.append(label);
+  return item;
+}
+
+function createHints(input) {
+  const hints = describeHints(input).map((hint) => ({ ...hint, icon: HINT_ICONS[hint.field] }));
+  if (!hints.length) hints.push({ icon: "#icon-check", text: "Nothing to improve" });
+  return hints.map(createHint);
+}
+
+// Shows the names, scores and hints. Returns the scores, with the indexes of the best
 // gifts.
 function renderResults() {
   const { o, r, k, gifts } = state;
@@ -188,6 +214,7 @@ function renderResults() {
     card.querySelector(".raw-value").textContent = G.toFixed(2);
     card.querySelector(".best").hidden = !best.includes(index);
     card.querySelector(".mouth").setAttribute("d", mouthPath(normalised));
+    card.querySelector(".hints").replaceChildren(...createHints({ o, r, k, ...gifts[index] }));
   });
   scoreBar.replaceChildren(
     ...results.map(({ normalised }, index) =>
