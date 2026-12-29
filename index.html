@@ -14,6 +14,51 @@
     <h1>Is this gift any good?</h1>
     <p>Rate a gift by the time, money and thought behind it, weighed against the occasion and your relationship.</p>
   </header>
-  <main id="app"></main>
+  <main id="app">
+    <div class="inputs">
+      <fieldset>
+        <legend>Occasion and relationship</legend>
+        <div class="field">
+          <label for="o">Occasion</label>
+          <select id="o" autocomplete="off"></select>
+        </div>
+        <div class="field">
+          <label for="r">Relationship</label>
+          <select id="r" autocomplete="off"></select>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>The gift</legend>
+        <div class="field">
+          <label for="t">Time you put in</label>
+          <select id="t" autocomplete="off"></select>
+        </div>
+        <div class="field">
+          <label for="c">Cost, relative to your means</label>
+          <select id="c" autocomplete="off"></select>
+        </div>
+        <div class="field">
+          <label for="u">Thought behind it</label>
+          <select id="u" autocomplete="off"></select>
+        </div>
+      </fieldset>
+      <details>
+        <summary>Advanced</summary>
+        <div class="field">
+          <label for="k">Tolerance (k)</label>
+          <p id="k-error" class="error" aria-live="polite"></p>
+          <input id="k" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-describedby="k-error k-help">
+          <p id="k-help" class="help">The tolerance for social excess. A higher value is more forgiving when a gift costs more, or takes more time, than the occasion and relationship call for.</p>
+        </div>
+      </details>
+    </div>
+    <section class="result" aria-labelledby="result-heading">
+      <h2 id="result-heading">Score</h2>
+      <p class="scores" aria-live="polite" aria-atomic="true">
+        <span class="score"><strong id="score"></strong> out of 10</span>
+        <span class="raw">Raw score (G): <span id="raw"></span></span>
+      </p>
+    </section>
+  </main>
 </body>
 </html>
