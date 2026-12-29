@@ -1,7 +1,7 @@
 // UI entry point: fills the page in index.html, keeps the state and renders from it.
 import { createCube } from "./cube.js";
 import { scoreGift } from "./model.js";
-import { SCALES } from "./scales.js";
+import { SCALES, optionText } from "./scales.js";
 import {
   MAX_GIFTS,
   MAX_NAME_LENGTH,
@@ -39,7 +39,7 @@ const giftColor = (index) => `var(--gift-${index + 1})`;
 
 // Fills a dropdown and keeps target[field] up to date.
 function setUpSelect(select, field, target, onChange) {
-  select.append(...SCALES[field].map((text, level) => new Option(`${level} – ${text}`, level)));
+  select.append(...SCALES[field].map((_, level) => new Option(optionText(field, level), level)));
   select.value = target[field];
   select.addEventListener("change", () => {
     target[field] = Number(select.value);
