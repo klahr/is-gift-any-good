@@ -14,6 +14,7 @@ Vem som helst som vill betygsätta en gåva och jämföra några alternativ för
 - Jämförelse av upp till 4 gåvor sida vid sida för samma tillfälle och relation
 - Varje gåva kan få ett eget namn (valfritt, högst 40 tecken) och fällas ihop så att bara namn och betyg syns
 - Toleranskonstanten k kan ändras under "Advanced", med 4 som standard (k måste vara större än 0)
+- En utfällbar del, "How the score works", förklarar formeln och tanken bakom den steg för steg. Den är hopfälld från början och ska stämma med modellen nedan
 - Delbar länk med värdena i URL:en
 - Gränssnittet är på engelska, inklusive exempeltexterna
 

@@ -244,6 +244,68 @@ details .field {
   margin-bottom: 0.25rem;
 }
 
+.theory {
+  margin-top: var(--space-l);
+}
+
+.theory-content > p {
+  max-width: 45rem;
+  margin: var(--space-m) 0;
+}
+
+.theory-content > p:last-child {
+  margin-bottom: 0;
+}
+
+.theory-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-m);
+  margin: 0 0 var(--space-m);
+  padding: 0;
+  color: var(--color-muted);
+  list-style: none;
+}
+
+.theory-symbols var {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.theory-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-m) var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theory-steps li {
+  min-width: 0;
+}
+
+.theory-steps h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.theory-steps p {
+  margin: 0.25rem 0 var(--space-s);
+}
+
+/* Keeps the lines evenly spaced. */
+.theory-steps sub {
+  line-height: 0;
+}
+
+.theory-steps math {
+  width: fit-content;
+  margin: var(--space-s) 0;
+  font-family: "STIX Two Math", "Cambria Math", math;
+  font-size: 1.125rem;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

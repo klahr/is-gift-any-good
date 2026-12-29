@@ -28,3 +28,15 @@ test("every icon that is used exists", () => {
   assert.ok(used.length > 0);
   for (const id of used) assert.ok(html.includes(`<symbol id="${id}"`), `${id} must exist`);
 });
+
+test("the theory section starts collapsed and explains every part of the score", () => {
+  const [section] = html.match(/<details id="theory"[^]*?<\/details>/);
+  assert.doesNotMatch(section, /^<details[^>]*\bopen\b/);
+  // The formulas as plain text, without tags.
+  const formulas = [...section.matchAll(/<math[^]*?<\/math>/g)].map((match) =>
+    match[0].replace(/<[^>]+>/g, ""),
+  );
+  for (const start of ["M=0.5o+0.3r+0.02or", "Eu=", "C=", "T=", "U=", "G=", "Score="]) {
+    assert.ok(formulas.some((formula) => formula.startsWith(start)), `${start} must be there`);
+  }
+});
