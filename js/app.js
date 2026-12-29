@@ -2,11 +2,12 @@
 import { createCube } from "./cube.js";
 import { scoreGift } from "./model.js";
 import { SCALES } from "./scales.js";
-import { MAX_GIFTS, addGift, createState, findBest, parseK, removeGift } from "./state.js";
+import { MAX_GIFTS, addGift, findBest, parseK, removeGift } from "./state.js";
+import { fromQuery, toQuery } from "./url.js";
 
 const CONTEXT_FIELDS = ["o", "r"];
 
-const state = createState();
+const state = fromQuery(location.search);
 
 const kInput = document.getElementById("k");
 const kError = document.getElementById("k-error");
@@ -15,6 +16,11 @@ const giftList = document.getElementById("gift-list");
 const giftTemplate = document.getElementById("gift-template");
 const cubeGifts = document.getElementById("cube-gifts");
 const scoreBar = document.getElementById("score-bar");
+const share = document.getElementById("share");
+const copyButton = document.getElementById("copy-link");
+const copyStatus = document.getElementById("copy-status");
+const linkField = document.getElementById("link-field");
+const linkInput = document.getElementById("link");
 const announcement = document.getElementById("announcement");
 const showInCube = createCube(document.getElementById("cube"));
 
@@ -42,7 +48,7 @@ function onKInput() {
   kInput.setAttribute("aria-invalid", String(k === null));
   kError.textContent =
     k === null ? `Enter a number greater than 0. Still using ${state.k}.` : "";
-  announceScores(renderResults());
+  announceScores(update());
 }
 
 function createGiftCard(gift, index) {
@@ -63,7 +69,7 @@ function createGiftCard(gift, index) {
     const { field } = select.dataset;
     select.id = `gift-${number}-${field}`;
     select.parentElement.querySelector("label").htmlFor = select.id;
-    setUpSelect(select, field, gift, () => announceScores(renderResults(), [index]));
+    setUpSelect(select, field, gift, () => announceScores(update(), [index]));
   }
   return card;
 }
@@ -123,9 +129,62 @@ function renderResults() {
   return { scores: results.map(({ normalised }) => normalised), best };
 }
 
+// Called after every change: shows the scores and moves the link along.
+function update() {
+  hideCopyResult(); // It was about the previous link.
+  updateAddressBar();
+  return renderResults();
+}
+
+let addressBarRetry;
+
+function updateAddressBar() {
+  clearTimeout(addressBarRetry);
+  try {
+    // Only a query, so the browser keeps the page's path.
+    history.replaceState(null, "", toQuery(state));
+  } catch {
+    // Some browsers refuse many updates in a short time, as when an arrow key
+    // is held down in the k field.
+    addressBarRetry = setTimeout(updateAddressBar, 5000);
+  }
+}
+
+function hideCopyResult() {
+  copyStatus.textContent = "";
+  linkField.hidden = true;
+}
+
+async function onCopy() {
+  const link = new URL(toQuery(state), location.href).href;
+  hideCopyResult();
+  try {
+    await navigator.clipboard.writeText(link); // No clipboard throws here too.
+    copyStatus.textContent = "Link copied";
+    announceAgain("Link copied");
+  } catch {
+    linkInput.value = link;
+    linkField.hidden = false;
+    linkInput.focus();
+    linkInput.select();
+  }
+  // Clear of the sticky scores, thanks to the page's scroll padding.
+  share.scrollIntoView({ block: "nearest" });
+}
+
+let announcementTimer;
+
 function announce(text) {
+  clearTimeout(announcementTimer);
   // Setting the same text again could make a screen reader repeat it.
   if (announcement.textContent !== text) announcement.textContent = text;
+}
+
+// Announces the text even if it was the last one announced. Screen readers only
+// notice that if the status element is empty for a moment first.
+function announceAgain(text) {
+  announce("");
+  announcementTimer = setTimeout(() => announce(text), 100);
 }
 
 // Tells screen readers the scores of the gifts that changed, not of the others.
@@ -140,14 +199,14 @@ function announceScores({ scores, best }, changed = [...scores.keys()]) {
 function onAdd() {
   state.gifts = addGift(state.gifts);
   renderGifts();
-  announceScores(renderResults(), [state.gifts.length - 1]);
+  announceScores(update(), [state.gifts.length - 1]);
   giftList.lastElementChild.querySelector("select").focus();
 }
 
 function onRemove(index) {
   state.gifts = removeGift(state.gifts, index);
   renderGifts();
-  renderResults();
+  update();
   announce(`Gift ${index + 1} removed. Gifts left: ${state.gifts.length}.`);
   // The gift that took its place, or the last one. The heading rather than the
   // button, so that a second key press doesn't remove that gift too.
@@ -156,11 +215,12 @@ function onRemove(index) {
 }
 
 for (const field of CONTEXT_FIELDS) {
-  setUpSelect(document.getElementById(field), field, state, () => announceScores(renderResults()));
+  setUpSelect(document.getElementById(field), field, state, () => announceScores(update()));
 }
 kInput.value = state.k;
 kInput.addEventListener("input", onKInput);
 addButton.addEventListener("click", onAdd);
+copyButton.addEventListener("click", onCopy);
 
 renderGifts();
 renderResults();

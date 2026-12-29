@@ -70,6 +70,7 @@ main {
 fieldset,
 details,
 .gift,
+.share,
 .cube {
   min-width: 0;
   margin: 0;
@@ -125,7 +126,7 @@ input {
   font: inherit;
 }
 
-input {
+#k {
   max-width: 8rem;
 }
 
@@ -312,9 +313,27 @@ details .field {
   }
 }
 
+.share h2,
 .cube h2 {
   margin: 0;
   font-size: 1.125rem;
+}
+
+.share-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-m);
+  margin-top: var(--space-m);
+}
+
+.copy-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.share .field {
+  margin-top: var(--space-m);
 }
 
 #cube {

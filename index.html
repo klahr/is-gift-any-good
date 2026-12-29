@@ -48,6 +48,19 @@
         </div>
         <div id="gift-list" class="gift-list"></div>
       </section>
+      <section id="share" class="share" aria-labelledby="share-heading">
+        <h2 id="share-heading">Share</h2>
+        <p id="share-help" class="help">The link opens this page with the same values.</p>
+        <div class="share-copy">
+          <button id="copy-link" type="button" aria-describedby="share-help">Copy link</button>
+          <!-- Screen readers get this through #announcement. -->
+          <p id="copy-status" class="copy-status" aria-hidden="true"></p>
+        </div>
+        <div id="link-field" class="field" hidden>
+          <label for="link">The link couldn’t be copied automatically. Copy it from here:</label>
+          <input id="link" type="text" readonly autocomplete="off">
+        </div>
+      </section>
     </div>
     <section class="cube" aria-labelledby="cube-heading">
       <h2 id="cube-heading">Gifts in 3D</h2>
