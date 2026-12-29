@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DEFAULT_ROTATION, arrowHead, describeGifts, drawCube, project, rotate, tickOffset,
+  DEFAULT_ROTATION, arrowHead, describeGifts, drawCube, placeBadges, project, rotate, tickOffset,
 } from "../js/cube.js";
 
 const FRONT = { yaw: 0, pitch: 0 };
@@ -107,7 +107,7 @@ test("an axis's numbers sit beside it, away from the centre", () => {
 });
 
 test("an all-zero gift draws as a dot, without NaN", () => {
-  const drawing = draw([{ name: "Gift", color: "red", weighted: ZERO, input: ZERO }]);
+  const drawing = draw([{ number: 1, name: "Gift 1", color: "red", weighted: ZERO, input: ZERO }]);
   assert.equal(drawing.withClass("cube-arrow").length, 0);
   assert.equal(drawing.withClass("cube-dot").length, 4); // Three on the axes and the tip.
   for (const node of drawing.all()) {
@@ -120,14 +120,15 @@ test("an all-zero gift draws as a dot, without NaN", () => {
 test("the cube has 12 edges, and every gift is drawn in its own colour", () => {
   const vector = { t: 3, c: 4, u: 5 };
   const drawing = draw(
-    ["red", "blue"].map((color) => ({ name: color, color, weighted: vector, input: vector })),
+    ["red", "blue"].map((color, i) => ({ number: i + 1, name: color, color, weighted: vector, input: vector })),
   );
   assert.equal(drawing.withClass("cube-edge").length, 9);
   assert.equal(drawing.withClass("cube-axis").length, 3);
   assert.equal(drawing.withClass("cube-arrow").length, 2);
   assert.equal(drawing.withClass("cube-input").length, 2);
   const styles = drawing.all().map((node) => node.attributes.style).filter(Boolean);
-  assert.deepEqual(styles, ["color: red", "color: blue"]);
+  assert.deepEqual(styles, ["color: red", "color: blue", "color: red", "color: blue"]); // Arrows, then badges.
+  assert.deepEqual(drawing.withClass("cube-number").map((node) => node.children), [["1"], ["2"]]);
 });
 
 test("the text alternative has the values of both vectors", () => {
@@ -136,4 +137,33 @@ test("the text alternative has the values of both vectors", () => {
   ]);
   assert.match(text, /Gift: time 3\.0, cost 4\.0, thought 0\.7 after social context/);
   assert.match(text, /time 5, cost 4, thought 1 as chosen/);
+});
+
+test("a badge sits past the tip, in the arrow's direction", () => {
+  const [badge] = placeBadges({ x: 0, y: 0 }, [{ x: 50, y: 0 }]);
+  assertPoint(badge, 70, 0);
+});
+
+test("badges never overlap, also when arrows end at the same point", () => {
+  const same = { t: 5, c: 5, u: 5 };
+  const near = [same, { t: 5.5, c: 5, u: 5 }, { t: 5, c: 5.5, u: 5 }, { t: 5, c: 5, u: 5.5 }];
+  const sets = [Array(4).fill(same), near, Array(4).fill(ZERO), Array(4).fill({ t: 10, c: 10, u: 10 })];
+  for (const points of sets) {
+    for (let yaw = 0; yaw < 2 * Math.PI; yaw += 0.2) {
+      for (const pitch of [-Math.PI / 2, -0.6, 0, Math.PI / 8, Math.PI / 2]) {
+        const gifts = points.map((point, i) => (
+          { number: i + 1, name: "", color: "red", weighted: point, input: point }
+        ));
+        const badges = draw(gifts, { yaw, pitch }).withClass("cube-badge")
+          .map(({ attributes }) => ({ x: Number(attributes.cx), y: Number(attributes.cy) }));
+        assert.equal(badges.length, 4);
+        badges.forEach((a, i) => {
+          assert.ok(Math.abs(a.x) <= 178 && Math.abs(a.y) <= 153, "inside the drawing");
+          for (const b of badges.slice(i + 1)) {
+            assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 22, `overlap at yaw ${yaw}, pitch ${pitch}`);
+          }
+        });
+      }
+    }
+  }
 });

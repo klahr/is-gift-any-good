@@ -18,28 +18,17 @@
     <div class="inputs">
       <fieldset>
         <legend>Occasion and relationship</legend>
-        <div class="field">
-          <label for="o">Occasion</label>
-          <select id="o" autocomplete="off"></select>
-        </div>
-        <div class="field">
-          <label for="r">Relationship</label>
-          <select id="r" autocomplete="off"></select>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>The gift</legend>
-        <div class="field">
-          <label for="t">Time you put in</label>
-          <select id="t" autocomplete="off"></select>
-        </div>
-        <div class="field">
-          <label for="c">Cost, relative to your means</label>
-          <select id="c" autocomplete="off"></select>
-        </div>
-        <div class="field">
-          <label for="u">Thought behind it</label>
-          <select id="u" autocomplete="off"></select>
+        <div class="fields">
+          <div class="field">
+            <label for="o">Occasion</label>
+            <select id="o" autocomplete="off"></select>
+            <p class="example" aria-hidden="true"></p>
+          </div>
+          <div class="field">
+            <label for="r">Relationship</label>
+            <select id="r" autocomplete="off"></select>
+            <p class="example" aria-hidden="true"></p>
+          </div>
         </div>
       </fieldset>
       <details>
@@ -51,31 +40,63 @@
           <p id="k-help" class="help">The tolerance for social excess. A higher value is more forgiving when a gift costs more, or takes more time, than the occasion and relationship call for.</p>
         </div>
       </details>
-    </div>
-    <div class="output">
-      <section class="cube" aria-labelledby="cube-heading">
-        <h2 id="cube-heading">The gift in 3D</h2>
-        <svg id="cube" role="img" tabindex="0" aria-describedby="cube-help"></svg>
-        <ul class="cube-legend">
-          <li>
-            <svg viewBox="0 0 32 12" aria-hidden="true"><path class="cube-arrow" d="M0 6H22"/><path class="cube-dot" d="M32 6 20 1v10z"/></svg>
-            <span>The gift after social context, which the score is built on</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 32 12" aria-hidden="true"><path class="cube-input" d="M0 6H32"/></svg>
-            <span>The time, cost and thought you chose. Hidden behind the arrow when the context changes nothing.</span>
-          </li>
-        </ul>
-        <p id="cube-help" class="help">Drag to rotate, or use the arrow keys when the cube has focus.</p>
-      </section>
-      <section class="result" aria-labelledby="result-heading">
-        <h2 id="result-heading">Score</h2>
-        <p class="scores" aria-live="polite" aria-atomic="true">
-          <span class="score"><strong id="score"></strong> out of 10</span>
-          <span class="raw">Raw score (G): <span id="raw"></span></span>
-        </p>
+      <section class="gifts" aria-labelledby="gifts-heading">
+        <div class="gifts-top">
+          <h2 id="gifts-heading">Gifts</h2>
+          <button id="add-gift" type="button" aria-describedby="gifts-help">Add gift</button>
+          <p id="gifts-help" class="help">Compare up to 4 gifts for the same occasion and relationship.</p>
+        </div>
+        <div id="gift-list" class="gift-list"></div>
       </section>
     </div>
+    <section class="cube" aria-labelledby="cube-heading">
+      <h2 id="cube-heading">Gifts in 3D</h2>
+      <svg id="cube" role="img" tabindex="0" aria-describedby="cube-help"></svg>
+      <ul id="cube-gifts" class="cube-gifts"></ul>
+      <ul class="cube-legend">
+        <li>
+          <svg viewBox="0 0 32 12" aria-hidden="true"><path class="cube-arrow" d="M0 6H22"/><path class="cube-dot" d="M32 6 20 1v10z"/></svg>
+          <span>A gift after social context, which its score is built on</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 12" aria-hidden="true"><path class="cube-input" d="M0 6H32"/></svg>
+          <span>The time, cost and thought you chose for it. Hidden behind the arrow when the context changes nothing.</span>
+        </li>
+      </ul>
+      <p id="cube-help" class="help">Drag to rotate, or use the arrow keys when the cube has focus.</p>
+    </section>
+    <!-- Repeats the scores from the cards, to keep them in view on small screens. -->
+    <div id="score-bar" class="score-bar" aria-hidden="true"></div>
+    <p id="announcement" class="visually-hidden" role="status"></p>
   </main>
+  <!-- One gift. js/app.js fills in the number, ids and values. -->
+  <template id="gift-template">
+    <section class="gift">
+      <div class="gift-top">
+        <h3 tabindex="-1">Gift <span class="badge" data-number></span></h3>
+        <button type="button" class="remove">Remove<span class="visually-hidden"> gift <span data-number></span></span></button>
+      </div>
+      <p class="score"><strong></strong> out of 10</p>
+      <p class="raw">Raw score (G): <span></span></p>
+      <p class="best"></p>
+      <div class="fields">
+        <div class="field">
+          <label><span class="visually-hidden">Gift <span data-number></span>: </span>Time you put in</label>
+          <select data-field="t" autocomplete="off"></select>
+          <p class="example" aria-hidden="true"></p>
+        </div>
+        <div class="field">
+          <label><span class="visually-hidden">Gift <span data-number></span>: </span>Cost, relative to your means</label>
+          <select data-field="c" autocomplete="off"></select>
+          <p class="example" aria-hidden="true"></p>
+        </div>
+        <div class="field">
+          <label><span class="visually-hidden">Gift <span data-number></span>: </span>Thought behind it</label>
+          <select data-field="u" autocomplete="off"></select>
+          <p class="example" aria-hidden="true"></p>
+        </div>
+      </div>
+    </section>
+  </template>
 </body>
 </html>

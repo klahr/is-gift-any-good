@@ -10,6 +10,10 @@ const DRAG_SPEED = 0.01; // Radians per pixel.
 const TOUCH_SLOP = 8; // Pixels sideways before a touch turns the cube.
 const KEY_STEP = Math.PI / 36;
 const TICK_DISTANCE = 13;
+const BADGE_RADIUS = 11;
+const BADGE_GAP = 2;
+// The badges must stay inside the viewBox, also with their outline.
+const VIEW = { x: 190, y: 165 };
 
 const ORIGIN = { t: 0, c: 0, u: 0 };
 const AXES = [
@@ -65,6 +69,45 @@ export function tickOffset(from, to) {
   const x = ((to.y - from.y) / length) * TICK_DISTANCE;
   const y = (-(to.x - from.x) / length) * TICK_DISTANCE;
   return x * from.x + y * from.y >= 0 ? { x, y } : { x: -x, y: -y };
+}
+
+// How much space there is between a badge centred on a point and a box
+// { x, y, halfWidth, halfHeight }. Negative when they overlap.
+function clearance(point, { x, y, halfWidth, halfHeight }) {
+  const dx = Math.max(0, Math.abs(point.x - x) - halfWidth);
+  const dy = Math.max(0, Math.abs(point.y - y) - halfHeight);
+  return Math.hypot(dx, dy) - BADGE_RADIUS;
+}
+
+// Where to put each arrow's number badge in 2D: past the tip if there is room,
+// otherwise turned around the tip, step by step, until it is clear of the
+// other badges, the arrow tips and the obstacles (boxes, see clearance).
+export function placeBadges(origin, tips, obstacles = []) {
+  const taken = [
+    ...obstacles,
+    ...tips.map(({ x, y }) => ({ x, y, halfWidth: 4, halfHeight: 4 })),
+  ];
+  return tips.map((tip) => {
+    const length = Math.hypot(tip.x - origin.x, tip.y - origin.y);
+    // An arrow without a direction gets its badge straight above.
+    const direction = length < 1 ? -Math.PI / 2 : Math.atan2(tip.y - origin.y, tip.x - origin.x);
+    let best = null;
+    for (const distance of [20, 32, 44]) {
+      for (const step of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
+        const angle = direction + (step * Math.PI) / 6;
+        const x = tip.x + Math.cos(angle) * distance;
+        const y = tip.y + Math.sin(angle) * distance;
+        const margin = BADGE_RADIUS + BADGE_GAP;
+        if (Math.abs(x) > VIEW.x - margin || Math.abs(y) > VIEW.y - margin) continue;
+        const space = Math.min(...taken.map((box) => clearance({ x, y }, box)), BADGE_GAP);
+        if (!best || space > best.space + 1e-9) best = { x, y, space };
+      }
+    }
+    const { x, y } = best;
+    // A square around the badge, so the next badges keep clear of all of it.
+    taken.push({ x, y, halfWidth: BADGE_RADIUS, halfHeight: BADGE_RADIUS });
+    return { x, y };
+  });
 }
 
 // The text alternative for the drawing.
@@ -149,12 +192,40 @@ function drawGift({ color, weighted, input }, to2d) {
   ]);
 }
 
+// The space the axis names and numbers take up, roughly, as boxes.
+function axisTextBoxes(to2d) {
+  return AXES.flatMap(({ axis }) => {
+    const offset = tickOffset(to2d(ORIGIN), to2d({ ...ORIGIN, [axis]: SIZE }));
+    const ticks = [SIZE / 2, SIZE].map((value) => {
+      const { x, y } = to2d({ ...ORIGIN, [axis]: value });
+      return { x: x + offset.x, y: y + offset.y, halfWidth: 8, halfHeight: 6 };
+    });
+    const name = to2d({ ...ORIGIN, [axis]: SIZE + 1.8 });
+    return [...ticks, { ...name, halfWidth: 28, halfHeight: 8 }];
+  });
+}
+
+// The gifts' numbers, on top of everything else so no arrow covers them.
+function drawBadges(gifts, to2d) {
+  const tips = gifts.map(({ weighted }) => to2d(weighted));
+  return placeBadges(to2d(ORIGIN), tips, axisTextBoxes(to2d)).map((point, i) =>
+    element("g", { style: `color: ${gifts[i].color}` }, [
+      dot("cube-badge", point, BADGE_RADIUS),
+      label("cube-number", point, String(gifts[i].number)),
+    ]),
+  );
+}
+
 // Draws the cube into an SVG element, replacing what was there. Each gift is
-// { name, color, weighted: { t, c, u }, input: { t, c, u } }, where color is
-// any CSS colour.
+// { number, name, color, weighted: { t, c, u }, input: { t, c, u } }, where
+// number is shown by the arrow's tip and color is any CSS colour.
 export function drawCube(target, gifts, rotation) {
   const to2d = (point) => project(point, rotation);
-  target.replaceChildren(...drawFrame(to2d), ...gifts.map((gift) => drawGift(gift, to2d)));
+  target.replaceChildren(
+    ...drawFrame(to2d),
+    ...gifts.map((gift) => drawGift(gift, to2d)),
+    ...drawBadges(gifts, to2d),
+  );
 }
 
 // Sets up an <svg> as a cube that can be rotated. Call the returned function
@@ -167,10 +238,10 @@ export function createCube(svg) {
 
   // The surface stays in place during a drag, while the scene is redrawn.
   const surface = element("rect", {
-    x: "-190", y: "-165", width: "380", height: "330", fill: "transparent",
+    x: -VIEW.x, y: -VIEW.y, width: 2 * VIEW.x, height: 2 * VIEW.y, fill: "transparent",
   });
   const scene = element("g", { "pointer-events": "none" });
-  svg.setAttribute("viewBox", "-190 -165 380 330");
+  svg.setAttribute("viewBox", `${-VIEW.x} ${-VIEW.y} ${2 * VIEW.x} ${2 * VIEW.y}`);
   svg.replaceChildren(surface, scene);
 
   function turn(dx, dy) {

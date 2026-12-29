@@ -8,11 +8,19 @@
   --color-accent: #7a2e5d;
   --color-error: #b3261e;
 
+  /* Gift 1 to 4. Chosen by computed contrast: every pair stays apart with
+     normal vision and with protan, deutan and tritan colour blindness, and
+     white text is readable on each. Recheck all of that if you change one. */
+  --gift-1: #931067;
+  --gift-2: #2949a3;
+  --gift-3: #e01e00;
+  --gift-4: #218355;
+
   --space-s: 0.5rem;
   --space-m: 1rem;
   --space-l: 2rem;
 
-  --page-width: 60rem;
+  --page-width: 80rem;
 }
 
 *,
@@ -61,8 +69,8 @@ main {
 
 fieldset,
 details,
-.cube,
-.result {
+.gift,
+.cube {
   min-width: 0;
   margin: 0;
   padding: var(--space-m);
@@ -81,12 +89,23 @@ legend {
   font-weight: 600;
 }
 
-.field {
+.fields {
   clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-m);
 }
 
-.field + .field {
-  padding-top: var(--space-m);
+.field {
+  min-width: 0;
+}
+
+/* The chosen level in full, since a narrow dropdown cuts it off. */
+.example {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
 label {
@@ -108,6 +127,27 @@ input {
 
 input {
   max-width: 8rem;
+}
+
+select {
+  text-overflow: ellipsis;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  border-color: var(--color-line);
+  color: var(--color-muted);
+  cursor: not-allowed;
 }
 
 input[aria-invalid="true"] {
@@ -139,13 +179,137 @@ details .field {
   color: var(--color-muted);
 }
 
-/* Sits above the field, where the sticky score can't cover it on a phone. */
+/* Sits above the field, where the sticky scores can't cover it on a phone. */
 .error {
   color: var(--color-error);
 }
 
 .error:not(:empty) {
   margin-bottom: 0.25rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A gift's number in its colour. --gift is set on an element around it. */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--gift);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gifts {
+  container-type: inline-size;
+  margin-top: var(--space-s);
+}
+
+.gifts-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-bottom: var(--space-m);
+}
+
+.gifts-top h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.gifts-top .help {
+  grid-column: 1 / -1;
+}
+
+.gift-list {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.gift {
+  border-top: 0.375rem solid var(--gift);
+}
+
+.gift-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem; /* As with a remove button, so nothing jumps. */
+}
+
+.gift h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.remove {
+  margin-right: calc(-1 * var(--space-s));
+  padding: var(--space-s);
+  border-color: transparent;
+  background: none;
+  color: var(--color-muted);
+  text-decoration: underline;
+}
+
+.score,
+.raw,
+.best {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.score strong {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.raw {
+  color: var(--color-muted);
+}
+
+.best {
+  min-height: 1.5em;
+  margin-bottom: var(--space-s);
+  font-weight: 600;
+}
+
+.gift:only-child .best {
+  display: none; /* Nothing to compare with. */
+}
+
+/* Two gifts per row, and all in one row when there is room. The examples get
+   two lines each, so the cards line up and stay put when a value changes. */
+@container (min-width: 27rem) {
+  .gift-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gift:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .gift:not(:only-child) .example {
+    min-height: 2.8em;
+  }
+}
+
+@container (min-width: 50rem) {
+  .gift-list {
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  }
 }
 
 .cube h2 {
@@ -218,6 +382,20 @@ details .field {
   opacity: 0.6;
 }
 
+.cube-badge {
+  fill: currentColor;
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.cube-number {
+  fill: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
 .cube-guide {
   stroke-width: 1;
   opacity: 0.45;
@@ -225,6 +403,15 @@ details .field {
 
 .cube-dot {
   fill: currentColor;
+}
+
+.cube-gifts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-m);
+  margin: 0 0 var(--space-s);
+  padding: 0;
+  list-style: none;
 }
 
 .cube-legend {
@@ -246,77 +433,68 @@ details .field {
   width: 2rem;
   height: 0.75rem;
   margin-top: 0.35rem;
-  color: var(--color-accent);
+  color: var(--color-muted); /* Neutral, since it stands for every gift. */
 }
 
-/* Lets the score stick to the bottom of the whole page on a phone. */
-.output {
-  display: contents;
-}
-
-/* On a phone the score stays in view at the bottom while the inputs change. */
-.result {
+/* On small screens the scores stay in view, in one low row, while the inputs
+   change. */
+.score-bar {
   position: sticky;
   bottom: var(--space-s);
-  padding: var(--space-s) var(--space-m);
-  box-shadow: 0 2px 12px rgb(34 37 43 / 15%);
-}
-
-html {
-  scroll-padding-bottom: 8rem; /* Keeps focused fields clear of the score. */
-}
-
-.result h2 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.scores {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--space-m);
-  margin: 0;
+  justify-content: space-evenly;
+  padding: var(--space-s) 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  box-shadow: 0 2px 12px rgb(34 37 43 / 15%);
   font-variant-numeric: tabular-nums;
 }
 
-.score strong {
-  color: var(--color-accent);
-  font-size: 2rem;
-  line-height: 1.1;
+.score-bar > span {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
 }
 
-.raw {
-  color: var(--color-muted);
+.score-bar .badge {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 0.8125rem;
 }
 
-@media (min-width: 48rem) {
+/* Keeps four tied scores of 10.0 in one row at 320 px. */
+@media (max-width: 24rem) {
+  .score-bar {
+    font-size: 0.875rem;
+  }
+}
+
+html {
+  scroll-padding-bottom: 5rem; /* Keeps focused fields clear of the bar. */
+}
+
+@media (min-width: 64rem) {
   main {
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) 21rem;
     align-items: start;
     gap: var(--space-l);
   }
 
-  .output {
-    position: sticky;
-    top: var(--space-m);
-    display: grid;
-    gap: var(--space-m);
-  }
-
-  .result {
-    position: static;
-    order: -1;
-    padding: var(--space-m);
-    box-shadow: none;
-  }
-
-  .score strong {
-    font-size: 4rem;
+  .score-bar {
+    display: none;
   }
 
   html {
     scroll-padding-bottom: 0;
+  }
+}
+
+/* The cube stays in view beside the gifts, but only if all of it fits. */
+@media (min-width: 64rem) and (min-height: 42rem) {
+  .cube {
+    position: sticky;
+    top: var(--space-m);
   }
 }
